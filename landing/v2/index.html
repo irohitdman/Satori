@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>satori. — Visual Font Library for macOS</title>
+  <meta name="description" content="A quiet, local-first macOS font library, live specimen studio, and browser-capture companion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F1F2F5;
+      --surface: #FFFFFF;
+      --ink: #060606;
+      --muted: #555A64;
+      --muted-2: #7A808B;
+      --border: #DCDFE5;
+      --border-strong: #C5C9D2;
+      --red: #E63329;
+      --display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --body: 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(241, 242, 245, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.04em;
+    }
+
+    .dot { color: var(--red); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      color: var(--muted);
+      transition: color 140ms ease;
+    }
+    .nav-link:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 var(--red);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost:hover {
+      border-color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .btn-lg {
+      height: 44px;
+      padding: 0 22px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Entrance */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: rise 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .reveal.d1 { animation-delay: 80ms; }
+    .reveal.d2 { animation-delay: 160ms; }
+
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; animation: none; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    /* Centered Hero + MacBook Showcase */
+    .hero {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 58px 24px 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero h1 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(44px, 7vw, 84px);
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+      max-width: 820px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Realistic MacBook Pro Mockup */
+    .macbook-wrap {
+      width: 100%;
+      max-width: 1040px;
+      margin: 26px auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .macbook-lid {
+      width: 92%;
+      background: #0D0E10;
+      border-radius: 18px 18px 4px 4px;
+      padding: 13px 13px 16px;
+      position: relative;
+      box-shadow:
+        0 34px 70px rgba(6, 6, 6, 0.22),
+        0 8px 20px rgba(6, 6, 6, 0.12),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .macbook-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 13px;
+      background: #0D0E10;
+      border-radius: 0 0 7px 7px;
+      z-index: 3;
+    }
+
+    .macbook-camera {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #1E293B;
+    }
+
+    .macbook-screen {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #FFFFFF;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .macbook-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+      transition: opacity 220ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .macbook-screen img.fading {
+      opacity: 0.15;
+      transform: scale(1.01);
+    }
+
+    .macbook-base {
+      width: 100%;
+      height: 16px;
+      background: linear-gradient(180deg, #E2E4E9 0%, #C5C8D0 55%, #A6AAB3 100%);
+      border-radius: 2px 2px 14px 14px;
+      position: relative;
+      box-shadow: 0 10px 24px rgba(6, 6, 6, 0.16);
+    }
+
+    .macbook-lip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 6px;
+      background: #AEB2BB;
+      border-radius: 0 0 6px 6px;
+    }
+
+    /* Screen Switcher Pills */
+    .switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0;
+      margin-top: 26px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .switcher button {
+      height: 36px;
+      padding: 0 18px;
+      border: 0;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .switcher button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .switcher button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .switcher-caption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    /* Visual 3-Up Gallery */
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--ink);
+    }
+
+    .shot-frame {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #060606;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+    }
+
+    .shot-meta {
+      padding: 16px 18px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shot-meta h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .shot-meta span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted-2);
+    }
+
+    /* Compact Live Type Bar */
+    .playground {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .playground-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .playground-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .playground-ctrl input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 90px;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    .playground-ctrl input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      background: var(--red);
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .sw {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      cursor: pointer;
+    }
+
+    .sw[aria-pressed="true"] {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .playground-input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      padding: 34px 24px;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(32px, 5vw, 68px);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: inherit;
+    }
+
+    /* Compact 2-Col Install Strip */
+    .install-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .install-box {
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .install-box + .install-box {
+      border-left: 1px solid var(--border);
+    }
+
+    .install-box h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .install-box p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    /* Closing */
+    .closing {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 64px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .closing h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(34px, 5vw, 56px);
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .closing .meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .closing .btn {
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .closing .btn:hover {
+      box-shadow: 0 3px 0 #FFFFFF;
+    }
+    .closing .btn-ghost {
+      background: transparent;
+      border-color: #3A3D46;
+      color: #FFFFFF;
+    }
+    .closing .btn-ghost:hover {
+      border-color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--red);
+    }
+
+    footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted-2);
+    }
+
+    .ref-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .ref-links a:hover { color: var(--ink); text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .gallery-grid, .install-strip { grid-template-columns: 1fr; }
+      .install-box + .install-box { border-left: 0; border-top: 1px solid var(--border); }
+      .nav-link { display: none; }
+      .macbook-lid { width: 100%; padding: 8px 8px 10px; border-radius: 12px 12px 3px 3px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">
+      <svg width="24" height="24" viewBox="0 0 112 112" aria-hidden="true">
+        <path d="M12 12H86L100 26V100H12V78A8 8 0 0 0 12 62V12Z" fill="#E63329" />
+        <text x="54" y="75" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="60" letter-spacing="-2" fill="#FFFFFF">s.</text>
+      </svg>
+      <span>satori<span class="dot">.</span></span>
+    </a>
+    <div class="nav-actions">
+      <a class="nav-link" href="#screens">Screens</a>
+      <a class="nav-link" href="#try">Try type</a>
+      <a class="nav-link" href="#install">Install</a>
+      <a class="btn" href="#download">Download .dmg</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Real MacBook Pro Mockup -->
+    <section class="hero">
+      <h1 class="reveal">Only the typefaces worth keeping<span class="dot">.</span></h1>
+      <p class="hero-sub reveal d1">Local-first macOS font library, live specimen studio, and browser capture—built without the noise.</p>
+      <div class="cta-row reveal d1">
+        <a class="btn btn-lg" href="../../release/Satori-1.0.0-arm64.dmg" download>Download for Mac</a>
+        <a class="btn btn-lg btn-ghost" href="https://github.com/irohitdman/Satori" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+
+      <div class="macbook-wrap reveal d2">
+        <div class="macbook-lid">
+          <div class="macbook-notch"><div class="macbook-camera"></div></div>
+          <div class="macbook-screen">
+            <img id="macScreen" src="assets/library.png" alt="Satori Library view inside MacBook Pro" />
+          </div>
+        </div>
+        <div class="macbook-base"><div class="macbook-lip"></div></div>
+
+        <div class="switcher" role="group" aria-label="Switch app screen">
+          <button type="button" data-img="assets/library.png" data-cap="Opt-in Mac library with instant hover previews & license tags." aria-pressed="true">Library</button>
+          <button type="button" data-img="assets/specimen.png" data-cap="Editable specimen, aa/Aa/AA toggle, scale check & glyph cutting mat." aria-pressed="false">Specimen</button>
+          <button type="button" data-img="assets/compare.png" data-cap="Side-by-side & overlay proportion inspection with quick verdict." aria-pressed="false">Compare</button>
+          <button type="button" data-img="assets/collections.png" data-cap="Project font kits with lively brand swatches & 1-click Mac activation." aria-pressed="false">Collections</button>
+        </div>
+        <p class="switcher-caption" id="macCap">Opt-in Mac library with instant hover previews &amp; license tags.</p>
+      </div>
+    </section>
+
+    <!-- Visual 3-Up Screens -->
+    <section class="section" id="screens">
+      <div class="gallery-grid">
+        <article class="shot-card">
+          <div class="shot-frame"><img src="assets/specimen.png" alt="Satori Specimen Studio" loading="lazy" /></div>
+          <div class="shot-meta">
+            <h3>Specimen Studio</h3>
+            <span>WEIGHTS · GLYPHS</span>
+          </div>
+        </article>
+        <article class="shot-card">
+          <div class="shot-frame"><img src="assets/compare.png" alt="Satori Compare Lab" loading="lazy" /></div>
+          <div class="shot-meta">
+            <h3>Compare Lab</h3>
+            <span>OVERLAY · SPLIT</span>
+          </div>
+        </article>
+        <article class="shot-card">
+          <div class="shot-frame"><img src="assets/collections.png" alt="Satori Collections" loading="lazy" /></div>
+          <div class="shot-meta">
+            <h3>Project Kits</h3>
+            <span>1-CLICK ACTIVATE</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Compact Interactive Type Bar -->
+    <section class="section" id="try" style="padding-top: 0;">
+      <div class="playground" id="pg" style="background:#FFFFFF;color:#060606;">
+        <div class="playground-bar">
+          <div class="playground-ctrl">
+            <span>Weight</span>
+            <input id="pgWeight" type="range" min="300" max="700" step="100" value="700" />
+            <span id="pgWeightVal">700</span>
+          </div>
+          <div class="swatches" role="group" aria-label="Color presets">
+            <button type="button" class="sw" data-bg="#FFFFFF" data-fg="#060606" style="background:#FFFFFF" aria-pressed="true" aria-label="White"></button>
+            <button type="button" class="sw" data-bg="#060606" data-fg="#F4F4F6" style="background:#060606" aria-pressed="false" aria-label="Obsidian"></button>
+            <button type="button" class="sw" data-bg="#E63329" data-fg="#FFFFFF" style="background:#E63329" aria-pressed="false" aria-label="Signal Red"></button>
+            <button type="button" class="sw" data-bg="#FFCC00" data-fg="#060606" style="background:#FFCC00" aria-pressed="false" aria-label="Sun Yellow"></button>
+            <button type="button" class="sw" data-bg="#2563EB" data-fg="#FFFFFF" style="background:#2563EB" aria-pressed="false" aria-label="Electric Cobalt"></button>
+          </div>
+        </div>
+        <input id="pgInput" class="playground-input" value="Type anything here." aria-label="Try live typography" />
+      </div>
+    </section>
+
+    <!-- Compact 2-Column Install -->
+    <section class="section" id="install" style="padding-top: 0;">
+      <div class="install-strip">
+        <div class="install-box">
+          <h3>Mac App</h3>
+          <p>Drag <strong>Satori</strong> to Applications. First launch: <strong>right-click → Open</strong> (unsigned indie build).</p>
+        </div>
+        <div class="install-box">
+          <h3>Browser Extension</h3>
+          <p>Load unpacked in Chrome, Brave, or Aura. Press <span class="kbd">⌘⇧Y</span> on any site to capture fonts live.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="closing" id="download">
+      <h2>Calm down your font library<span class="dot">.</span></h2>
+      <span class="meta">macOS Apple Silicon · 122 MB · Free &amp; local-first</span>
+      <div class="cta-row">
+        <a class="btn btn-lg" href="../../release/Satori-1.0.0-arm64.dmg" download>Download Satori (.dmg)</a>
+        <a class="btn btn-lg btn-ghost" href="../../release/satori-browser-extension-v1.5.2.zip" download>Extension (.zip)</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>satori. — local-first font library for macOS</span>
+    <div class="ref-links">
+      <a href="../index.html">View text-first v1</a>
+      <a href="https://www.fontshare.com/" target="_blank" rel="noreferrer">Fontshare</a>
+      <a href="https://fontba.se/" target="_blank" rel="noreferrer">FontBase</a>
+      <a href="https://rightfontapp.com/" target="_blank" rel="noreferrer">RightFont</a>
+      <a href="https://www.typewolf.com/" target="_blank" rel="noreferrer">Typewolf</a>
+    </div>
+  </footer>
+
+  <script>
+    const macScreen = document.getElementById('macScreen');
+    const macCap = document.getElementById('macCap');
+    document.querySelectorAll('.switcher button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.switcher button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        macScreen.classList.add('fading');
+        setTimeout(() => {
+          macScreen.src = btn.dataset.img;
+          macCap.textContent = btn.dataset.cap;
+          macScreen.classList.remove('fading');
+        }, 160);
+      });
+    });
+
+    const pg = document.getElementById('pg');
+    const pgInput = document.getElementById('pgInput');
+    const pgWeight = document.getElementById('pgWeight');
+    const pgWeightVal = document.getElementById('pgWeightVal');
+
+    pgWeight.addEventListener('input', () => {
+      pgInput.style.fontWeight = pgWeight.value;
+      pgWeightVal.textContent = pgWeight.value;
+    });
+
+    document.querySelectorAll('.sw').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('.sw').forEach((s) => s.setAttribute('aria-pressed', 'false'));
+        sw.setAttribute('aria-pressed', 'true');
+        pg.style.backgroundColor = sw.dataset.bg;
+        pg.style.color = sw.dataset.fg;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -255,15 +255,18 @@
     .win-dots {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .win-dots span {
-      width: 9px;
-      height: 9px;
-      background: #DCDFE5;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
       display: block;
     }
+    .win-dots span:nth-child(1) { background: #FF5F57; }
+    .win-dots span:nth-child(2) { background: #FEBC2E; }
+    .win-dots span:nth-child(3) { background: #28C840; }
 
     .win-active {
       color: var(--green);
@@ -806,33 +809,165 @@
       box-shadow: 0 3px 0 var(--red);
     }
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      background: #FFFFFF;
+    .cmp-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .footer-inner {
+    /* FAQ Accordion */
+    .faq-band {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 28px 72px;
+      padding: 68px 72px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .faq-head h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-top: 10px;
+    }
+
+    .faq-head p {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-q {
+      width: 100%;
+      padding: 20px 0;
+      background: transparent;
+      border: 0;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      font-size: 12px;
-      color: var(--muted-2);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--display);
+      font-size: 17.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
     }
 
-    .refs {
+    .faq-q:hover { color: var(--red); }
+
+    .faq-plus {
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .faq-item[data-open="true"] .faq-a { display: block; }
+
+    /* Monumental Berserk Footer */
+    footer {
+      background: #060606;
+      color: #F4F4F6;
+      border-top: 1px solid #22242A;
+      overflow: hidden;
+    }
+
+    .footer-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 56px 72px 36px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 32px;
+      border-bottom: 1px solid #1C1E23;
+    }
+
+    .footer-note {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #8E95A2;
+      max-width: 300px;
+      margin-top: 12px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #6E7480;
+      margin-bottom: 14px;
+    }
+
+    .footer-col a {
+      display: block;
+      font-size: 13.5px;
+      color: #C7CBD4;
+      padding: 5px 0;
+      transition: color 140ms ease;
+    }
+
+    .footer-col a:hover { color: #FFFFFF; }
+
+    .footer-mega {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 40px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mega-word {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(92px, 21.5vw, 316px);
+      line-height: 0.82;
+      letter-spacing: -0.065em;
+      color: #FFFFFF;
+      user-select: none;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .mega-word .dot { color: var(--red); }
+
+    .footer-bottom {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #6E7480;
     }
-
-    .refs a { color: var(--ink); }
-    .refs a:hover { text-decoration: underline; }
 
     /* Responsive */
     @media (max-width: 960px) {
@@ -850,10 +985,15 @@
         padding: 32px 0;
       }
       .pillar:last-child { border-bottom: 0; }
-      .compare-band, .closing-inner, .footer-inner {
+      .compare-band, .closing-inner, .faq-band, .footer-top {
         padding-left: 20px;
         padding-right: 20px;
       }
+      .faq-band, .footer-top {
+        grid-template-columns: 1fr;
+      }
+      .footer-mega { padding: 14px 12px 24px; }
+      .footer-bottom { padding: 0 8px; }
       .kit-swatches { grid-template-columns: repeat(2, 1fr); height: auto; }
       .kit-sw { min-height: 110px; }
       .switcher-cap { display: none; }
@@ -922,8 +1062,8 @@
 
     <!-- Band 02: Works Inside Strip -->
     <div class="works-strip">
-      <span>WORKS INSIDE</span>
-      <strong>FIGMA</strong>
+      <span>WORKS WITH MACOS APPS</span>
+      <strong>FIGMA DESKTOP</strong>
       <strong>PHOTOSHOP</strong>
       <strong>ILLUSTRATOR</strong>
       <strong>SKETCH</strong>
@@ -1066,27 +1206,27 @@
           <tbody>
             <tr>
               <td>Opt-in library (zero system dump)</td>
-              <td class="col-satori">Yes</td>
-              <td style="color:#8B909A;">No</td>
-              <td style="color:var(--muted);">Partial</td>
+              <td class="col-satori"><span class="cmp-cell"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="square"/></svg>Yes</span></td>
+              <td style="color:#8B909A;"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#9CA3AF" stroke-width="1.9" stroke-linecap="square"/></svg>No</span></td>
+              <td style="color:var(--muted);"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5" stroke="#6B7280" stroke-width="2" stroke-linecap="square"/></svg>Partial</span></td>
             </tr>
             <tr>
               <td>Glyph cutting mat &amp; stress pairs</td>
-              <td class="col-satori">Yes</td>
-              <td style="color:#8B909A;">No</td>
-              <td style="color:#8B909A;">No</td>
+              <td class="col-satori"><span class="cmp-cell"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="square"/></svg>Yes</span></td>
+              <td style="color:#8B909A;"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#9CA3AF" stroke-width="1.9" stroke-linecap="square"/></svg>No</span></td>
+              <td style="color:#8B909A;"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#9CA3AF" stroke-width="1.9" stroke-linecap="square"/></svg>No</span></td>
             </tr>
             <tr>
               <td>Live web capture (⌘⇧Y extension)</td>
-              <td class="col-satori">Yes</td>
-              <td style="color:#8B909A;">No</td>
-              <td style="color:#8B909A;">No</td>
+              <td class="col-satori"><span class="cmp-cell"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="square"/></svg>Yes</span></td>
+              <td style="color:#8B909A;"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#9CA3AF" stroke-width="1.9" stroke-linecap="square"/></svg>No</span></td>
+              <td style="color:#8B909A;"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#9CA3AF" stroke-width="1.9" stroke-linecap="square"/></svg>No</span></td>
             </tr>
             <tr>
               <td>Local-first, free &amp; no account</td>
-              <td class="col-satori">Yes</td>
-              <td style="color:var(--green);">Yes</td>
-              <td style="color:var(--muted);">Paid / Account</td>
+              <td class="col-satori"><span class="cmp-cell"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="square"/></svg>Yes</span></td>
+              <td style="color:var(--green);"><span class="cmp-cell"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4.5" stroke="#007E46" stroke-width="2.1" stroke-linecap="square"/></svg>Yes</span></td>
+              <td style="color:var(--muted);"><span class="cmp-cell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3.5 8H12.5" stroke="#6B7280" stroke-width="2" stroke-linecap="square"/></svg>Paid / Account</span></td>
             </tr>
           </tbody>
         </table>
@@ -1109,6 +1249,45 @@
       </div>
     </section>
 
+    <!-- Band 08b: FAQ -->
+    <section class="faq-band scroll-band" id="faq">
+      <div class="faq-head">
+        <span class="eyebrow" style="color: var(--red);">FAQ</span>
+        <h2>Before you install.</h2>
+        <p>Honest answers to the things designers ask before downloading a Mac font manager.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item" data-open="true">
+          <button type="button" class="faq-q">
+            <span>Does Satori really work inside Figma, Adobe, Sketch &amp; Keynote?</span>
+            <span class="faq-plus">−</span>
+          </button>
+          <div class="faq-a">Yes—whenever you activate a font file you own, Satori creates a safe macOS link inside <code>~/Library/Fonts/Satori/</code> so every native Mac app sees it automatically. For Figma in the browser, you still need Figma's Font Installer helper. If a font is only saved as a web Sighting, import the font file first.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>Will it move or delete my existing Mac system fonts?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a">Never. Satori is strictly read-safe and opt-in. Deactivating a font removes only Satori's symlink and leaves your original files completely untouched.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>Why does macOS ask for right-click → Open on first launch?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a">Satori is a free, unsigned indie build (no paid $99/yr Apple Developer ID yet). Right-click Satori in Applications → click Open once, and macOS remembers your choice permanently.</div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q">
+            <span>Do I need an account or internet connection?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="faq-a">No account, no subscription, zero tracking. Everything stays local on your Mac. The browser extension even queues captures offline and syncs automatically when you open Satori.</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Band 09: Dark Closing CTA -->
     <section class="closing" id="download">
       <div class="closing-inner">
@@ -1125,15 +1304,46 @@
   </main>
 
   <footer>
-    <div class="footer-inner">
-      <span>satori. — local-first font library for macOS</span>
-      <div class="refs">
-        <span style="color:var(--muted-2);">Inspired by</span>
+    <div class="footer-top">
+      <div>
+        <a class="brand" href="#top" style="color:#FFFFFF;">
+          <svg width="24" height="24" viewBox="0 0 112 112" aria-hidden="true">
+            <path d="M12 12H86L100 26V100H12V78A8 8 0 0 0 12 62V12Z" fill="#E63329" />
+            <text x="54" y="75" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="60" letter-spacing="-2" fill="#FFFFFF">s.</text>
+          </svg>
+          <span>satori<span class="dot">.</span></span>
+        </a>
+        <p class="footer-note">Only the typefaces worth keeping. Local-first font library, specimen studio, and browser capture for macOS.</p>
+      </div>
+      <div class="footer-col">
+        <h4>PRODUCT</h4>
+        <a href="#features">Library &amp; Specimen</a>
+        <a href="#workflow">Glyph Cutting Mat</a>
+        <a href="#extension">Browser Extension</a>
+        <a href="#install">How to Install</a>
+      </div>
+      <div class="footer-col">
+        <h4>DOWNLOAD</h4>
+        <a href="../release/Satori-1.0.0-arm64.dmg" download>Satori v1.0.0 (.dmg)</a>
+        <a href="../release/satori-browser-extension-v1.5.2.zip" download>Extension v1.5.2 (.zip)</a>
+        <a href="https://github.com/irohitdman/Satori" target="_blank" rel="noreferrer">GitHub Repository</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>INSPIRED BY</h4>
         <a href="https://www.fontshare.com/" target="_blank" rel="noreferrer">Fontshare</a>
         <a href="https://fontba.se/" target="_blank" rel="noreferrer">FontBase</a>
         <a href="https://rightfontapp.com/" target="_blank" rel="noreferrer">RightFont</a>
         <a href="https://www.typewolf.com/" target="_blank" rel="noreferrer">Typewolf</a>
         <a href="https://fontsinuse.com/" target="_blank" rel="noreferrer">Fonts In Use</a>
+      </div>
+    </div>
+    <div class="footer-mega">
+      <div class="mega-word">satori<span class="dot">.</span></div>
+      <div class="footer-bottom">
+        <span>LOCAL-FIRST · MACOS APPLE SILICON</span>
+        <span>NO ACCOUNT · NO TELEMETRY</span>
+        <span>© 2026 SATORI</span>
       </div>
     </div>
   </footer>
@@ -1208,6 +1418,16 @@
         label.style.color = next ? '#060606' : '#767B85';
         const count = capRows.filter((r) => r.dataset.checked === 'true').length;
         capCta.textContent = count === 0 ? 'Select a font to save' : count === 1 ? 'Save 1 font to Sightings' : `Save ${count} fonts to Sightings`;
+      });
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const isOpen = item.getAttribute('data-open') === 'true';
+        item.setAttribute('data-open', String(!isOpen));
+        btn.querySelector('.faq-plus').textContent = isOpen ? '+' : '−';
       });
     });
   </script>

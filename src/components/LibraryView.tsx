@@ -132,19 +132,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Top Bar */}
       <header
-        className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-6"
+        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b px-5"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <input
             value={search}
             onMouseEnter={() => playHoverTick(soundEnabled)}
             onFocus={() => playClickDetent(soundEnabled)}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by family, foundry, industry…"
-            className="satori-input h-8 w-[240px] border px-3 text-[12px]"
+            placeholder="Filter fonts…"
+            className="satori-input h-8 min-w-[120px] max-w-[190px] flex-1 border px-2.5 text-[12px]"
           />
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             {CATEGORIES.map((pill, idx) => {
               const active = activeCategoryPill === pill;
               return (
@@ -153,51 +153,36 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                   data-active={active ? 'true' : 'false'}
                   onMouseEnter={() => playHoverTick(soundEnabled)}
                   onClick={() => handleCatClick(pill)}
-                  className="satori-seg h-8 cursor-pointer border px-3 font-mono-tech text-[10.5px] font-medium"
+                  className="satori-seg h-8 shrink-0 cursor-pointer whitespace-nowrap border px-2.5 font-mono-tech text-[10px] font-medium"
                   style={{ borderLeftWidth: idx === 0 ? 1 : 0 }}
                 >
-                  {pill === 'ALL' ? `All ${fonts.length}` : pill.charAt(0) + pill.slice(1).toLowerCase()}
+                  {pill === 'ALL' ? `All (${fonts.length})` : pill.charAt(0) + pill.slice(1).toLowerCase()}
                 </button>
               );
             })}
           </div>
-          <div className="flex items-center">
-            {(
-              [
-                { id: 'all', label: 'All Lic' },
-                { id: 'free', label: 'Free' },
-                { id: 'trial', label: 'Trial' },
-                { id: 'paid', label: 'Paid' },
-              ] as const
-            ).map((opt, idx) => {
-              const active = licenseFilter === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  data-active={active ? 'true' : 'false'}
-                  onClick={() => {
-                    playClickDetent(soundEnabled);
-                    setLicenseFilter(opt.id);
-                  }}
-                  className="satori-seg h-8 cursor-pointer border px-2.5 font-mono-tech text-[10px] font-medium"
-                  style={{
-                    borderLeftWidth: idx === 0 ? 1 : 0,
-                    color:
-                      !active && opt.id === 'free'
-                        ? '#1A7F55'
-                        : !active && opt.id === 'trial'
-                          ? '#E63329'
-                          : undefined,
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+          <select
+            value={licenseFilter}
+            onChange={(e) => {
+              playClickDetent(soundEnabled);
+              setLicenseFilter(e.target.value as 'all' | LicenseTier);
+            }}
+            aria-label="Filter by license"
+            className="satori-input h-8 shrink-0 cursor-pointer whitespace-nowrap border px-2 font-mono-tech text-[10px] font-medium outline-none"
+            style={{
+              backgroundColor: licenseFilter !== 'all' ? 'var(--invert-bg)' : 'var(--bg)',
+              borderColor: licenseFilter !== 'all' ? 'var(--invert-bg)' : 'var(--border-strong)',
+              color: licenseFilter !== 'all' ? 'var(--invert-ink)' : 'var(--ink)',
+            }}
+          >
+            <option value="all">License: All</option>
+            <option value="free">License: Free</option>
+            <option value="trial">License: Trial</option>
+            <option value="paid">License: Paid</option>
+          </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Index vs Grid toggle */}
           <div className="flex border" style={{ borderColor: 'var(--border)' }}>
             <button
@@ -354,115 +339,105 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               <span className="flex-1 text-right">Status</span>
             </div>
 
-            {/* Masked Row Reveal Scroll List */}
+            {/* Row Scroll List */}
             <div className="min-h-0 flex-1 overflow-y-auto">
-              {filtered.map((font, idx) => {
+              {filtered.map((font) => {
                 const isActive = previewFont?.id === font.id;
                 return (
-                  <div key={font.id} className="satori-mask border-b" style={{ borderColor: 'var(--border)' }}>
-                    <motion.div
-                      initial={{ y: '100%' }}
-                      animate={{ y: '0%' }}
-                      transition={{
-                        duration: 0.42,
-                        delay: Math.min(idx * 0.032, 0.34),
-                        ease: [0.22, 1, 0.36, 1],
+                  <div key={font.id} className="border-b" style={{ borderColor: 'var(--border)' }}>
+                    <div
+                      data-active={isActive ? 'true' : 'false'}
+                      onMouseEnter={() => {
+                        setHoveredFontId(font.id);
+                        playHoverTick(soundEnabled);
+                      }}
+                      onClick={() => {
+                        playClickDetent(soundEnabled);
+                        if (selectMode) {
+                          toggleSelected(font.id);
+                        } else {
+                          onOpenSpecimen(font.id);
+                        }
+                      }}
+                      className="satori-invert-row flex h-[54px] cursor-pointer items-center px-6"
+                      style={{
+                        color: 'var(--ink)',
+                        boxShadow: isActive ? 'inset 2px 0 0 var(--brand-red)' : 'none',
                       }}
                     >
-                      <div
-                        data-active={isActive ? 'true' : 'false'}
-                        onMouseEnter={() => {
-                          setHoveredFontId(font.id);
-                          playHoverTick(soundEnabled);
-                        }}
-                        onClick={() => {
-                          playClickDetent(soundEnabled);
-                          if (selectMode) {
-                            toggleSelected(font.id);
-                          } else {
-                            onOpenSpecimen(font.id);
-                          }
-                        }}
-                        className="satori-invert-row flex h-[54px] cursor-pointer items-center px-6"
-                        style={{
-                          color: 'var(--ink)',
-                          boxShadow: isActive ? 'inset 2px 0 0 var(--brand-red)' : 'none',
-                        }}
-                      >
-                        <span className="flex w-[34%] items-center gap-2.5 truncate pr-2 text-[13.5px] font-medium">
-                          {selectMode ? (
+                      <span className="flex w-[34%] items-center gap-2.5 truncate pr-2 text-[13.5px] font-medium">
+                        {selectMode ? (
+                          <span
+                            className="flex h-4 w-4 shrink-0 items-center justify-center border"
+                            style={{
+                              backgroundColor: selectedIds.includes(font.id) ? 'var(--invert-bg)' : 'transparent',
+                              borderColor: selectedIds.includes(font.id) ? 'var(--invert-bg)' : 'currentColor',
+                              color: 'var(--invert-ink)',
+                            }}
+                          >
+                            {selectedIds.includes(font.id) && <Check size={11} strokeWidth={3} />}
+                          </span>
+                        ) : (
+                          font.favorite && (
+                            <Star
+                              size={11}
+                              fill="var(--brand-red)"
+                              stroke="var(--brand-red)"
+                              strokeWidth={1.5}
+                              className="shrink-0"
+                            />
+                          )
+                        )}
+                        <span className="truncate">{font.name}</span>
+                      </span>
+                      <span className="satori-row-muted w-[28%] truncate pr-4 text-[13px]" style={{ color: 'var(--muted)' }}>
+                        {font.foundry.startsWith('WOFF2 (') ? 'Imported file' : font.foundry}
+                      </span>
+                      <span className="satori-row-muted flex w-[20%] items-center gap-1.5 truncate text-[12.5px]" style={{ color: 'var(--muted)' }}>
+                        <span className="truncate">{font.category}</span>
+                        {(() => {
+                          const lic = classifyLicense(font.license);
+                          return (
                             <span
-                              className="flex h-4 w-4 shrink-0 items-center justify-center border"
+                              className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[9.5px] font-semibold leading-none"
                               style={{
-                                backgroundColor: selectedIds.includes(font.id) ? 'var(--invert-bg)' : 'transparent',
-                                borderColor: selectedIds.includes(font.id) ? 'var(--invert-bg)' : 'currentColor',
-                                color: 'var(--invert-ink)',
+                                backgroundColor: lic.bg,
+                                borderColor: lic.border,
+                                color: lic.color,
                               }}
                             >
-                              {selectedIds.includes(font.id) && <Check size={11} strokeWidth={3} />}
+                              {lic.shortLabel}
                             </span>
-                          ) : (
-                            font.favorite && (
-                              <Star
-                                size={11}
-                                fill="var(--brand-red)"
-                                stroke="var(--brand-red)"
-                                strokeWidth={1.5}
-                                className="shrink-0"
-                              />
-                            )
-                          )}
-                          <span className="truncate">{font.name}</span>
-                        </span>
-                        <span className="satori-row-muted w-[28%] truncate pr-4 text-[13px]" style={{ color: 'var(--muted)' }}>
-                          {font.foundry}
-                        </span>
-                        <span className="satori-row-muted flex w-[20%] items-center gap-1.5 truncate text-[12.5px]" style={{ color: 'var(--muted)' }}>
-                          <span className="truncate">{font.category}</span>
-                          {(() => {
-                            const lic = classifyLicense(font.license);
-                            return (
+                          );
+                        })()}
+                      </span>
+                      <span className="flex flex-1 items-center justify-end gap-2 font-mono-tech text-[10.5px]">
+                        {isActive ? (
+                          <span className="flex items-center gap-1 font-semibold" style={{ color: 'var(--invert-ink)' }}>
+                            Open <ArrowUpRight size={12} color="#FF6B63" />
+                          </span>
+                        ) : (
+                          <span
+                            className="satori-row-muted flex items-center gap-1.5"
+                            style={{
+                              color: font.activeOnMac
+                                ? 'var(--green)'
+                                : font.origin === 'Aura Capture'
+                                  ? 'var(--blue)'
+                                  : 'var(--muted-2)',
+                            }}
+                          >
+                            {font.activeOnMac && (
                               <span
-                                className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[8.5px] font-semibold leading-none"
-                                style={{
-                                  backgroundColor: lic.bg,
-                                  borderColor: lic.border,
-                                  color: lic.color,
-                                }}
-                              >
-                                {lic.shortLabel}
-                              </span>
-                            );
-                          })()}
-                        </span>
-                        <span className="flex flex-1 items-center justify-end gap-2 font-mono-tech text-[10.5px]">
-                          {isActive ? (
-                            <span className="flex items-center gap-1 font-semibold" style={{ color: 'var(--brand-red)' }}>
-                              Open <ArrowUpRight size={12} />
-                            </span>
-                          ) : (
-                            <span
-                              className="satori-row-muted flex items-center gap-1.5"
-                              style={{
-                                color: font.activeOnMac
-                                  ? 'var(--green)'
-                                  : font.origin === 'Aura Capture'
-                                    ? 'var(--blue)'
-                                    : 'var(--muted-2)',
-                              }}
-                            >
-                              {font.activeOnMac && (
-                                <span
-                                  className="satori-dot-round h-1.5 w-1.5"
-                                  style={{ backgroundColor: 'var(--green)' }}
-                                />
-                              )}
-                              {font.activeOnMac ? 'Active' : font.origin === 'Aura Capture' ? 'Aura' : 'Library'}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                    </motion.div>
+                                className="satori-dot-round h-1.5 w-1.5"
+                                style={{ backgroundColor: 'var(--green)' }}
+                              />
+                            )}
+                            {font.activeOnMac ? 'Active' : font.origin === 'Aura Capture' ? 'Web' : 'Library'}
+                          </span>
+                        )}
+                      </span>
+                    </div>
                   </div>
                 );
               })}
@@ -730,7 +705,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         const lic = classifyLicense(font.license);
                         return (
                           <span
-                            className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[8.5px] font-semibold leading-none"
+                            className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[9.5px] font-semibold leading-none"
                             style={{
                               backgroundColor: font.activeOnMac ? 'var(--green-soft)' : lic.bg,
                               borderColor: font.activeOnMac ? 'var(--green-border)' : lic.border,

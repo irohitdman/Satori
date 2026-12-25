@@ -373,35 +373,35 @@ export const SightingsView: React.FC<SightingsViewProps> = ({
                     }}
                   >
                     {/* Top Meta Line */}
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="satori-row-muted truncate font-mono-tech text-[10.5px] font-medium" style={{ color: plate.muted }}>
-                        {sig.domain}
-                      </span>
-                      <div className="flex shrink-0 items-center gap-2">
-                        {(isFallback || isSibling) && (
-                          <span
-                            className={`flex items-center gap-1 border px-1.5 py-0.5 font-mono-tech text-[8.5px] font-bold tracking-[0.06em] ${isSibling ? 'satori-row-blue' : ''}`}
-                            style={{
-                              borderColor: isFallback ? 'var(--brand-red-border)' : 'var(--blue-border)',
-                              color: isFallback ? 'var(--brand-red)' : 'var(--blue)',
-                              backgroundColor: isFallback ? 'var(--brand-red-soft)' : 'var(--blue-soft)',
-                            }}
-                          >
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: isFallback ? 'var(--brand-red)' : 'var(--blue)' }}
-                            />
-                            {isFallback ? 'MISSING · FALLBACK' : 'NEAREST CUT'}
-                          </span>
-                        )}
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="satori-row-muted min-w-0 truncate font-mono-tech text-[10.5px] font-medium" style={{ color: plate.muted }}>
+                          {sig.domain}
+                        </span>
                         <span
-                          className={isSelected ? 'font-mono-tech text-[9.5px] font-semibold tracking-[0.06em]' : 'satori-row-muted font-mono-tech text-[9.5px] font-semibold tracking-[0.06em]'}
-                          style={{ color: isSelected ? '#E63329' : plate.muted }}
+                          className={isSelected ? 'shrink-0 font-mono-tech text-[9.5px] font-semibold tracking-[0.06em]' : 'satori-row-muted shrink-0 font-mono-tech text-[9.5px] font-semibold tracking-[0.06em]'}
+                          style={{ color: isSelected ? '#FF6B63' : plate.muted }}
                         >
                           {sig.source}
                         </span>
                       </div>
-                    </div>
+                      {(isFallback || isSibling) && (
+                        <div className="flex w-full items-center">
+                          <span
+                            className={`flex items-center gap-1 border px-1.5 py-0.5 font-mono-tech text-[9.5px] font-bold tracking-[0.05em] ${isSibling ? 'satori-row-blue' : ''}`}
+                            style={{
+                              borderColor: isSelected && isFallback ? '#FF6B63' : isFallback ? 'var(--brand-red-border)' : 'var(--blue-border)',
+                              color: isSelected && isFallback ? '#FF8B84' : isFallback ? 'var(--brand-red)' : 'var(--blue)',
+                              backgroundColor: isSelected && isFallback ? 'rgba(255,107,99,0.12)' : isFallback ? 'var(--brand-red-soft)' : 'var(--blue-soft)',
+                            }}
+                          >
+                            <span
+                              className="h-1.5 w-1.5 rounded-full"
+                              style={{ backgroundColor: isSelected && isFallback ? '#FF8B84' : isFallback ? 'var(--brand-red)' : 'var(--blue)' }}
+                            />
+                            {isFallback ? 'MISSING · FALLBACK' : 'NEAREST CUT'}
+                          </span>
+                        </div>
+                      )}
 
                     {/* Monumental Live Poster Headline — generous leading so descenders (g, y, p, q) never clip */}
                     <div

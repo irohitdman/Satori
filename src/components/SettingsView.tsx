@@ -381,7 +381,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </div>
                 </div>
                 <span
-                  className="border px-2.5 py-1 font-mono-tech text-[10px] font-semibold"
+                  className="shrink-0 whitespace-nowrap border px-2.5 py-1 font-mono-tech text-[10px] font-semibold"
                   style={{ backgroundColor: 'var(--green-soft)', borderColor: 'var(--green-border)', color: 'var(--green)' }}
                 >
                   LOCKED ON
@@ -394,7 +394,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     Auto-resolve free lookalike for commercial web fonts
                   </div>
                   <div className="mt-1 text-[12px] leading-[17px]" style={{ color: 'var(--muted)' }}>
-                    Suggests open-source equivalents (e.g. Söhne → DM Sans) whenever Aura captures a proprietary font.
+                    Suggests open-source equivalents (e.g. Söhne → DM Sans) whenever you capture a proprietary web font.
                   </div>
                 </div>
                 <button
@@ -424,7 +424,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <div className="font-mono-tech text-[10.5px]" style={{ color: 'var(--muted-2)' }}>
-              INDEX STORE: LOCAL-FIRST (~/Application Support/Satori/)
+              INDEX STORE: LOCAL-FIRST (~/Library/Application Support/Satori/)
             </div>
           </div>
         </div>
@@ -438,9 +438,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <div className="border" style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}>
               {[
-                { k: 'ACTIVATION TARGET', v: '~/Library/Fonts/Satori/ (Symlink)', color: 'var(--green)' },
-                { k: 'CURRENTLY ACTIVE', v: `${activeMacCount} Families · Visible in Paper & Adobe` },
-                { k: 'CLEAN UNINSTALL', v: 'Removes only Satori symlinks cleanly' },
+                { k: 'ACTIVATION TARGET', v: '~/Library/Fonts/Satori/ (safe link)', color: 'var(--green)' },
+                { k: 'CURRENTLY ACTIVE', v: `${activeMacCount} Families · Visible in Figma, Adobe & Mac apps` },
+                { k: 'CLEAN UNINSTALL', v: 'Removes only Satori links — originals untouched' },
               ].map((row, idx, arr) => (
                 <div
                   key={row.k}
@@ -476,8 +476,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
               <div className="border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                 {[
-                  { k: 'LOCAL ENDPOINT', v: 'http://127.0.0.1:41900', color: 'var(--blue)' },
-                  { k: 'AURA IPC HOOK', v: 'READ_LOOK + PICK_TYPE · READY', color: 'var(--green)' },
+                  { k: 'LOCAL BRIDGE', v: 'Listening on this Mac', color: 'var(--blue)' },
+                  { k: 'EXTENSION SHORTCUT', v: '⌘⇧Y · Ready in Chrome, Brave & Aura', color: 'var(--green)' },
                   { k: 'CHROME EXTENSION', v: 'Connected · Last capture 18m ago' },
                 ].map((row, idx, arr) => (
                   <div
@@ -501,11 +501,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <span style={{ color: 'var(--green)' }}>201 SAVED</span>
                 </div>
                 <div className="flex justify-between border-b px-4 py-2.5 font-mono-tech text-[11px]" style={{ borderColor: 'var(--border)' }}>
-                  <span style={{ color: 'var(--ink)' }}>Chrome Ext · stripe-press.example</span>
+                  <span style={{ color: 'var(--ink)' }}>Chrome Ext · editorial-studio.com</span>
                   <span style={{ color: 'var(--accent-text)' }}>MATCHED 94%</span>
                 </div>
                 <div className="flex justify-between px-4 py-2.5 font-mono-tech text-[11px]">
-                  <span style={{ color: 'var(--muted)' }}>Aura Desktop · linear-archive.example</span>
+                  <span style={{ color: 'var(--muted)' }}>Aura Desktop · type-archive.org</span>
                   <span style={{ color: 'var(--green)' }}>200 OK</span>
                 </div>
               </div>

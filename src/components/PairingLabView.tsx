@@ -242,8 +242,9 @@ export const PairingLabView: React.FC<PairingLabViewProps> = ({
                     {combo.title}
                   </div>
                 </div>
-                <div className="pt-2 font-mono-tech text-[11px]" style={{ color: isLoaded ? 'var(--ink)' : 'var(--muted)' }}>
-                  {fa.name} + {fb.name} {isLoaded ? '· Loaded' : '→ Load combo'}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 font-mono-tech text-[11px]" style={{ color: isLoaded ? 'var(--ink)' : 'var(--muted)' }}>
+                  <span className="truncate">{fa.name} + {fb.name}</span>
+                  <span className="shrink-0 whitespace-nowrap">{isLoaded ? '· Loaded' : '→ Load combo'}</span>
                 </div>
               </button>
             );

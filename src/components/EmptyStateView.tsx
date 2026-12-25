@@ -82,7 +82,7 @@ export const EmptyStateView: React.FC<EmptyStateViewProps> = ({
         {/* Retro CRT Fragment Card */}
         <div className="flex shrink-0 flex-col items-center">
           <div className="w-[340px] border border-[#3F3F46] bg-[#060606]">
-            <div className="flex justify-between border-b border-[#27272A] px-3 py-1.5 font-mono-tech text-[8.5px] text-[#8A8A93]">
+            <div className="flex justify-between border-b border-[#27272A] px-3 py-1.5 font-mono-tech text-[9.5px] text-[#8A8A93]">
               <span>/ 0 FONTS // EMPTY ARCHIVE</span>
               <span>SATORI 1.0</span>
             </div>
@@ -95,7 +95,7 @@ export const EmptyStateView: React.FC<EmptyStateViewProps> = ({
               <div className="flex items-end justify-between">
                 <button
                   onClick={onImportLocal}
-                  className="cursor-pointer bg-white px-2.5 py-1.5 font-mono-tech text-[9px] font-bold text-[#060606] hover:bg-white/90"
+                  className="cursor-pointer bg-white px-2.5 py-1.5 font-mono-tech text-[9.5px] font-bold text-[#060606] hover:bg-white/90"
                 >
                   + IMPORT FOLDER
                 </button>

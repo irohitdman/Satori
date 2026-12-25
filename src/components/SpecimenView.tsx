@@ -730,7 +730,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
             <textarea
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              rows={2}
+              rows={heroCase === 'uppercase' ? 3 : 2}
               className="w-full resize-none overflow-hidden bg-transparent outline-none"
               style={{
                 fontFamily: font.cssFamily,
@@ -743,7 +743,8 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
                 fontFeatureSettings: featureCss,
                 fontVariationSettings: variationCss,
                 color: heroColors.ink,
-              }}
+                fieldSizing: 'content',
+              } as React.CSSProperties}
             />
 
             <p className="max-w-[680px] text-[14px] leading-[22px]" style={{ color: heroColors.muted }}>
@@ -871,7 +872,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {[
                 { label: '16PX · FAVICON', sizePx: 16, dark: false, note: 'Check tiny counters' },
                 { label: '32PX · APP HEADER', sizePx: 32, dark: false, note: 'Tracking -0.03em' },
@@ -880,20 +881,20 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
               ].map((card) => (
                 <div
                   key={card.label}
-                  className="flex min-h-[146px] flex-col justify-between overflow-hidden border p-4"
+                  className="flex min-h-[146px] flex-col justify-between overflow-hidden border p-5"
                   style={{
                     backgroundColor: card.dark ? '#060606' : 'var(--bg)',
                     borderColor: card.dark ? '#26282E' : 'var(--border)',
                   }}
                 >
                   <span
-                    className="font-mono-tech text-[9px] tracking-[0.06em]"
+                    className="font-mono-tech text-[9.5px] tracking-[0.06em]"
                     style={{ color: card.dark ? '#9CA3AF' : 'var(--muted-2)' }}
                   >
                     {card.label}
                   </span>
                   <div
-                    className="truncate font-bold leading-[0.95] tracking-[-0.03em]"
+                    className="whitespace-nowrap font-bold leading-[0.95] tracking-[-0.03em]"
                     style={{
                       fontFamily: font.cssFamily,
                       fontSize: `${card.sizePx}px`,
@@ -906,7 +907,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
                     {scaleWord || 'satori.'}
                   </div>
                   <span
-                    className="font-mono-tech text-[8.5px]"
+                    className="font-mono-tech text-[9.5px]"
                     style={{ color: card.dark ? '#9CA3AF' : 'var(--muted-2)' }}
                   >
                     {card.note}
@@ -1088,7 +1089,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
           <div className="border-b p-8" style={{ borderColor: 'var(--border)' }}>
             <div className="mb-4 flex items-center justify-between">
               <span className="font-mono-tech text-[10px]" style={{ color: 'var(--muted-2)' }}>
-                02 · INTERACTIVE GLYPH SHEET ({font.glyphCount} CHARACTERS)
+                04 · INTERACTIVE GLYPH SHEET ({font.glyphCount} CHARACTERS)
               </span>
               <div className="flex">
                 {(['ALL', 'AZ', '09', 'SYM'] as const).map((tab, i) => (
@@ -1142,7 +1143,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
             <div className="flex flex-col justify-between gap-6 border-r p-8" style={{ borderColor: 'var(--border)' }}>
               <div>
                 <div className="mb-3 font-mono-tech text-[10px]" style={{ color: 'var(--muted-2)' }}>
-                  03 · BEST-FIT INDUSTRIES
+                  05 · BEST-FIT INDUSTRIES
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {font.industries.map((ind) => (
@@ -1308,7 +1309,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
           {/* Band 6: Live Sightings & Pairings */}
           <div className="p-8">
             <div className="mb-4 flex items-center justify-between font-mono-tech text-[10px]">
-              <span style={{ color: 'var(--muted-2)' }}>04 · LIVE WEBSITE SIGHTINGS</span>
+              <span style={{ color: 'var(--muted-2)' }}>06 · LIVE WEBSITE SIGHTINGS</span>
               <button
                 onMouseEnter={() => playHoverTick(soundEnabled)}
                 onClick={() => {
@@ -1981,7 +1982,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
 
               <div className="grid grid-cols-5 gap-1.5">
                 {QUICK_GLYPHS.map((g) => {
-                  const active = selectedGlyph === g;
+                  const active = glyphPreviewMode === 'single' && selectedGlyph === g;
                   return (
                     <button
                       key={g}

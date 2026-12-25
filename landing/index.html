@@ -378,6 +378,132 @@
       font-weight: 600;
     }
 
+    /* Global Subtle X/Y Drafting Crosshair (matching Satori's Glyph Mat) */
+    .crosshair-x,
+    .crosshair-y {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .crosshair-x {
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(6, 6, 6, 0.09);
+    }
+
+    .crosshair-y {
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(6, 6, 6, 0.09);
+    }
+
+    .crosshair-tag {
+      position: fixed;
+      pointer-events: none;
+      z-index: 61;
+      padding: 2px 6px;
+      background: #060606;
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .crosshair-x, .crosshair-y, .crosshair-tag { display: none !important; }
+    }
+
+    /* Visual 6-Tile Feature Bento */
+    .bento-band {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 68px 72px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .bento-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bento-head h2 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(30px, 3.4vw, 42px);
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      margin-top: 8px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border-strong);
+    }
+
+    .bento-tile {
+      padding: 28px;
+      min-height: 230px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .bento-tile:nth-child(3n) { border-right: 0; }
+    .bento-tile:nth-child(n+4) { border-bottom: 0; }
+
+    .bento-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .bento-stamp {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .bento-tile h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .bento-tile p {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 4px;
+      opacity: 0.82;
+    }
+
+    .bento-mat {
+      background-image:
+        linear-gradient(to right, rgba(6, 6, 6, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 6, 6, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
     /* 3 Core Pillars */
     .pillars {
       max-width: 1440px;
@@ -979,6 +1105,10 @@
         padding-left: 20px;
         padding-right: 20px;
       }
+      .bento-band { padding-left: 20px; padding-right: 20px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-tile { border-right: 0 !important; border-bottom: 1px solid var(--border) !important; }
+      .bento-tile:last-child { border-bottom: 0 !important; }
       .pillar, .pillar:first-child {
         border-right: 0;
         border-bottom: 1px solid var(--border);
@@ -1001,6 +1131,9 @@
   </style>
 </head>
 <body>
+  <div class="crosshair-x" id="crossX" aria-hidden="true"></div>
+  <div class="crosshair-y" id="crossY" aria-hidden="true"></div>
+  <div class="crosshair-tag" id="crossTag" aria-hidden="true">X 0 · Y 0</div>
   <header class="nav">
     <a class="brand" href="#top" aria-label="Satori home">
       <svg width="24" height="24" viewBox="0 0 112 112" aria-hidden="true">
@@ -1070,22 +1203,63 @@
       <strong>KEYNOTE</strong>
     </div>
 
-    <!-- Band 03: 3 Core Pillars -->
-    <section class="pillars scroll-band" data-sync="library">
-      <div class="pillar">
-        <span class="eyebrow" style="color: var(--red);">01 · CURATED</span>
-        <h3>Opt-in by default</h3>
-        <p>350+ built-in Mac fonts stay hidden until you explicitly choose to add one.</p>
+    <!-- Band 03: Visual 6-Tile Feature Bento -->
+    <section class="bento-band scroll-band" data-sync="library">
+      <div class="bento-head">
+        <div>
+          <span class="eyebrow" style="color: var(--red);">EVERYTHING IN ONE DESK</span>
+          <h2>Built like a specimen sheet, not a spreadsheet.</h2>
+        </div>
       </div>
-      <div class="pillar">
-        <span class="eyebrow" style="color: var(--blue);">02 · CAPTURE</span>
-        <h3>⌘⇧Y web capture</h3>
-        <p>Save live website pairings from Chrome, Brave, or Aura—even when Satori is closed.</p>
-      </div>
-      <div class="pillar">
-        <span class="eyebrow" style="color: var(--green);">03 · ACTIVATE</span>
-        <h3>1-click project kits</h3>
-        <p>Toggle a whole client palette on or off in macOS with safe, reversible links.</p>
+      <div class="bento-grid">
+        <article class="bento-tile" style="background:#FFFFFF;color:#060606;">
+          <span class="eyebrow" style="color:#E63329;">01 · OPT-IN</span>
+          <div class="bento-stamp" style="color:#060606;">350<span style="color:#E63329;">→</span>8</div>
+          <div>
+            <h3>Zero system dump</h3>
+            <p>Built-in Mac fonts stay hidden until you ask for them.</p>
+          </div>
+        </article>
+        <article class="bento-tile" style="background:#060606;color:#FFFFFF;">
+          <span class="eyebrow" style="color:#60A5FA;">02 · CAPTURE</span>
+          <div class="bento-stamp">⌘⇧Y</div>
+          <div>
+            <h3>Live web extension</h3>
+            <p>Save pairings from Chrome, Brave &amp; Aura—even offline.</p>
+          </div>
+        </article>
+        <article class="bento-tile" style="background:#FFCC00;color:#060606;">
+          <span class="eyebrow" style="color:#060606;">03 · SCALE</span>
+          <div class="bento-stamp">16→96</div>
+          <div>
+            <h3>Wordmark scale check</h3>
+            <p>Favicon, header, dark hero &amp; poster side by side.</p>
+          </div>
+        </article>
+        <article class="bento-tile" style="background:#2563EB;color:#FFFFFF;">
+          <span class="eyebrow" style="color:#DBEAFE;">04 · CONTRAST</span>
+          <div class="bento-stamp">AAA</div>
+          <div>
+            <h3>Live color stacks</h3>
+            <p>Test custom ink/bg pairs with instant WCAG grades.</p>
+          </div>
+        </article>
+        <article class="bento-tile bento-mat" style="background-color:#FAFAFC;color:#060606;">
+          <span class="eyebrow" style="color:#525760;">05 · METRICS</span>
+          <div class="bento-stamp">Hxgp</div>
+          <div>
+            <h3>Cutting-mat glyph bench</h3>
+            <p>Pixel-locked baseline, x-height &amp; stress pairs (Il1 O0).</p>
+          </div>
+        </article>
+        <article class="bento-tile" style="background:#ECFDF5;color:#14532D;">
+          <span class="eyebrow" style="color:#1A7F55;">06 · LICENSING</span>
+          <div class="bento-stamp" style="color:#1A7F55;">₹€£¥</div>
+          <div>
+            <h3>Coverage &amp; license tags</h3>
+            <p>Flag missing symbols &amp; Trial cuts before client pitch.</p>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -1430,6 +1604,39 @@
         btn.querySelector('.faq-plus').textContent = isOpen ? '+' : '−';
       });
     });
+
+    // Global subtle X/Y drafting crosshair (echoing Satori's Glyph Cutting Mat)
+    const crossX = document.getElementById('crossX');
+    const crossY = document.getElementById('crossY');
+    const crossTag = document.getElementById('crossTag');
+    let crossVisible = false;
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('pointermove', (e) => {
+        const x = Math.round(e.clientX);
+        const y = Math.round(e.clientY);
+        crossX.style.top = `${y}px`;
+        crossY.style.left = `${x}px`;
+        const tagX = x + 12 > window.innerWidth - 96 ? x - 88 : x + 12;
+        const tagY = y + 14 > window.innerHeight - 26 ? y - 24 : y + 14;
+        crossTag.style.left = `${tagX}px`;
+        crossTag.style.top = `${tagY}px`;
+        crossTag.textContent = `X ${x} · Y ${y}`;
+        if (!crossVisible) {
+          crossVisible = true;
+          crossX.style.opacity = '1';
+          crossY.style.opacity = '1';
+          crossTag.style.opacity = '1';
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        crossVisible = false;
+        crossX.style.opacity = '0';
+        crossY.style.opacity = '0';
+        crossTag.style.opacity = '0';
+      });
+    }
   </script>
 </body>
 </html>

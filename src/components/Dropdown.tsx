@@ -57,7 +57,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
         title={title}
         aria-expanded={open}
         onClick={() => setOpen((p) => !p)}
-        className="flex h-7 cursor-pointer items-center justify-between gap-2.5 border px-2.5 font-mono-tech text-[10.5px] font-semibold outline-none transition-colors duration-150 hover:border-[var(--ink)]"
+        className="flex h-8 cursor-pointer items-center justify-between gap-2.5 border pl-3 pr-2.5 font-mono-tech text-[10px] font-medium outline-none transition-colors duration-150 hover:border-[var(--ink)]"
         style={{
           maxWidth,
           backgroundColor: isInverted ? 'var(--invert-bg)' : 'var(--surface-elevated)',

@@ -4,6 +4,7 @@ import { Star, Plus, Layers, LayoutGrid, List, ArrowUpRight, Trash2, CheckSquare
 import type { FontCollection, FontItem, TileSurface } from '../types';
 import { playHoverTick, playClickDetent } from '../utils/sound';
 import { classifyLicense, type LicenseTier } from '../utils/license';
+import { Dropdown } from './Dropdown';
 
 interface LibraryViewProps {
   fonts: FontItem[];
@@ -161,25 +162,23 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               );
             })}
           </div>
-          <select
+          <Dropdown
             value={licenseFilter}
-            onChange={(e) => {
+            variant={licenseFilter !== 'all' ? 'inverted' : 'surface'}
+            title="Filter by license"
+            maxWidth="136px"
+            menuMinWidth="156px"
+            options={[
+              { value: 'all', label: 'License: All' },
+              { value: 'free', label: 'License: Free' },
+              { value: 'trial', label: 'License: Trial' },
+              { value: 'paid', label: 'License: Paid' },
+            ]}
+            onChange={(val) => {
               playClickDetent(soundEnabled);
-              setLicenseFilter(e.target.value as 'all' | LicenseTier);
+              setLicenseFilter(val as 'all' | LicenseTier);
             }}
-            aria-label="Filter by license"
-            className="satori-input h-8 shrink-0 cursor-pointer whitespace-nowrap border px-2 font-mono-tech text-[10px] font-medium outline-none"
-            style={{
-              backgroundColor: licenseFilter !== 'all' ? 'var(--invert-bg)' : 'var(--bg)',
-              borderColor: licenseFilter !== 'all' ? 'var(--invert-bg)' : 'var(--border-strong)',
-              color: licenseFilter !== 'all' ? 'var(--invert-ink)' : 'var(--ink)',
-            }}
-          >
-            <option value="all">License: All</option>
-            <option value="free">License: Free</option>
-            <option value="trial">License: Trial</option>
-            <option value="paid">License: Paid</option>
-          </select>
+          />
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">

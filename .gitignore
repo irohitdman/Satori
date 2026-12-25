@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+release/
+*.dmg
+*.blockmap
+*.app/
+*.icns.bak
+
+# macOS & IDE
+.DS_Store
+*.log
+.env
+.env.local
+.vscode/
+.idea/

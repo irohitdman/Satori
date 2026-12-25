@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>satori.</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="card">
+    <header class="header">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="22" fill="#E63329" />
+          <polygon points="71,0 100,0 100,29" fill="#9E1A13" fill-opacity="0.48" />
+          <polygon points="0,57 7,61 7,72 0,76" fill="#8C140E" fill-opacity="0.62" />
+          <text x="53" y="68" text-anchor="middle" font-family="Space Grotesk, -apple-system, sans-serif" font-weight="700" font-size="60" letter-spacing="-2" fill="#FFFFFF">s.</text>
+        </svg>
+        <span>satori<span class="dot">.</span></span>
+      </div>
+      <div id="status-pill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">Checking…</span>
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="site-row">
+        <div id="domain" class="domain">Detecting page…</div>
+        <div id="browser-badge" class="badge">EXT</div>
+      </div>
+
+      <div>
+        <div id="list-label" class="meta">SCANNING FONTS…</div>
+        <div id="detected-list" class="detected-list"></div>
+      </div>
+
+      <div class="sample">
+        <div class="meta">PAGE SAMPLE</div>
+        <div id="headline-preview" class="headline-preview">Loading page text…</div>
+      </div>
+
+      <div id="feedback" class="feedback hidden"></div>
+
+      <button id="save-btn" class="save-btn" disabled>Save to satori.</button>
+    </main>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

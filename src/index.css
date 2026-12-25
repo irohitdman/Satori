@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+/* D3 · Obsidian Inversion (kyryloorlov.com inspired) */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #060606;
+  --surface: #0B0B0B;
+  --surface-elevated: #121212;
+  --surface-active: #1C1C1C;
+  --border: rgba(233, 233, 233, 0.11);
+  --border-strong: rgba(233, 233, 233, 0.22);
+  --ink: #E9E9E9;
+  --ink-2: #C9C9C9;
+  --muted: #8C8C8C;
+  --muted-2: #6C6C6C;
+  --accent: #E9E9E9;
+  --accent-ink: #060606;
+  --accent-text: #E9E9E9;
+  --accent-soft: rgba(233, 233, 233, 0.08);
+  --accent-border: rgba(233, 233, 233, 0.28);
+  --green: #4ADE80;
+  --green-soft: rgba(74, 222, 128, 0.1);
+  --green-border: rgba(74, 222, 128, 0.28);
+  --blue: #93C5FD;
+  --blue-soft: rgba(147, 197, 253, 0.1);
+  --blue-border: rgba(147, 197, 253, 0.25);
+  --paper-contrast: #F1F2F5;
+  --paper-contrast-ink: #14161A;
+  --invert-bg: #E9E9E9;
+  --invert-ink: #060606;
+  --brand-red: #E63329;
+  --brand-red-soft: rgba(230, 51, 41, 0.14);
+  --brand-red-border: rgba(230, 51, 41, 0.36);
+}
+
+/* Light Mode · Cool Mist Gray (aihero.dev/skills inspired) */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FBFBFC;
+  --surface: #F1F2F5;
+  --surface-elevated: #ECEDEF;
+  --surface-active: #FFFFFF;
+  --border: rgba(20, 22, 26, 0.10);
+  --border-strong: rgba(20, 22, 26, 0.20);
+  --ink: #14161A;
+  --ink-2: #2E323A;
+  --muted: #545964;
+  --muted-2: #6E7480;
+  --accent: #14161A;
+  --accent-ink: #FBFBFC;
+  --accent-text: #14161A;
+  --accent-soft: rgba(20, 22, 26, 0.06);
+  --accent-border: rgba(20, 22, 26, 0.22);
+  --green: #007E46;
+  --green-soft: rgba(0, 126, 70, 0.08);
+  --green-border: rgba(0, 126, 70, 0.26);
+  --blue: #1D4ED8;
+  --blue-soft: rgba(29, 78, 216, 0.07);
+  --blue-border: rgba(29, 78, 216, 0.22);
+  --paper-contrast: #060606;
+  --paper-contrast-ink: #E9E9E9;
+  --invert-bg: #14161A;
+  --invert-ink: #FBFBFC;
+  --brand-red: #E63329;
+  --brand-red-soft: rgba(230, 51, 41, 0.08);
+  --brand-red-border: rgba(230, 51, 41, 0.28);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-radius: 0px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  ::selection {
+    background-color: var(--invert-bg);
+    color: var(--invert-ink);
+  }
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Action CTA micro-interactions (subtle elevation lift on hover + press detent) */
+.satori-btn {
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.satori-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 80ms;
+}
+
+.satori-btn-secondary {
+  background-color: transparent;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-btn-secondary:hover:not(:disabled) {
+    background-color: var(--surface-elevated);
+  }
+}
+
+.satori-btn-primary {
+  background-color: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #F8F9FA;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-btn-primary:hover:not(:disabled) {
+    filter: brightness(0.91);
+  }
+}
+
+.satori-btn-accent {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-btn-accent:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}
+
+.satori-input {
+  background-color: var(--bg);
+  border-color: var(--border);
+  color: var(--ink);
+  outline: none;
+  box-shadow: none;
+  transition: border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-input:hover:not(:focus) {
+    border-color: var(--border-strong);
+    background-color: var(--surface-elevated);
+  }
+}
+
+.satori-input:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: none;
+}
+
+.satori-seg {
+  background-color: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.satori-seg[data-active="true"] {
+  background-color: var(--invert-bg);
+  border-color: var(--invert-bg);
+  color: var(--invert-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-seg[data-active="false"]:hover {
+    background-color: var(--surface-elevated);
+    color: var(--ink);
+  }
+}
+
+.satori-seg:active {
+  opacity: 0.82;
+}
+
+/* kyryloorlov.com-style top-down slap inversion tile for sidebar & index rows */
+.satori-invert-row {
+  position: relative;
+  overflow: hidden;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.satori-invert-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--invert-bg);
+  transform: translateY(-102%);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.satori-invert-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-invert-row:hover::before,
+  .satori-invert-row[data-active="true"]::before {
+    transform: translateY(0%);
+  }
+
+  .satori-invert-row:hover,
+  .satori-invert-row[data-active="true"] {
+    color: var(--invert-ink) !important;
+  }
+
+  .satori-invert-row:hover .satori-row-muted,
+  .satori-invert-row[data-active="true"] .satori-row-muted {
+    color: var(--invert-ink) !important;
+    opacity: 0.72;
+  }
+
+  .satori-invert-row:hover .satori-row-dot,
+  .satori-invert-row[data-active="true"] .satori-row-dot {
+    background-color: var(--invert-ink) !important;
+  }
+
+  .satori-invert-row:hover .satori-row-rule,
+  .satori-invert-row[data-active="true"] .satori-row-rule {
+    border-color: color-mix(in srgb, var(--invert-ink) 22%, transparent) !important;
+  }
+
+  .satori-invert-row:hover .satori-row-box,
+  .satori-invert-row[data-active="true"] .satori-row-box {
+    background-color: transparent !important;
+    border-color: color-mix(in srgb, var(--invert-ink) 28%, transparent) !important;
+  }
+
+  .satori-invert-row:hover .satori-row-ink,
+  .satori-invert-row[data-active="true"] .satori-row-ink {
+    color: var(--invert-ink) !important;
+  }
+
+  .satori-invert-row:hover .satori-row-blue,
+  .satori-invert-row[data-active="true"] .satori-row-blue {
+    color: var(--invert-ink) !important;
+    border-color: color-mix(in srgb, var(--invert-ink) 32%, transparent) !important;
+    background-color: color-mix(in srgb, var(--invert-ink) 10%, transparent) !important;
+  }
+}
+
+/* Flush hairline card with crisp top wipe rule */
+.satori-card {
+  position: relative;
+  transition: background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.satori-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .satori-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .satori-card:hover {
+    background-color: var(--surface-elevated);
+  }
+
+  .satori-card:hover .satori-arrow {
+    transform: translateX(3px);
+  }
+
+  .satori-card:hover .satori-specimen-word {
+    transform: translateX(3px);
+  }
+}
+
+.satori-arrow {
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.satori-specimen-word {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Masked upward reveal wrapper (kyryloorlov.com-style load choreography) */
+.satori-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* Custom hairline range sliders */
+input[type='range'].satori-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.5px;
+  background: var(--border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].satori-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 13px;
+  background: var(--ink);
+  border: 1px solid var(--bg);
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+input[type='range'].satori-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.satori-dot-round {
+  border-radius: 9999px !important;
+}
+
+.satori-swatch-round {
+  border-radius: 9999px !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+
+@keyframes satori-carriage {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.satori-carriage-bar {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--border);
+}
+
+.satori-carriage-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background-color: var(--brand-red);
+  animation: satori-carriage 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .satori-btn,
+  .satori-card,
+  .satori-card::before,
+  .satori-invert-row,
+  .satori-invert-row::before,
+  .satori-arrow,
+  .satori-specimen-word,
+  .satori-carriage-bar::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

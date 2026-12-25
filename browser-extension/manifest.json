@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "satori. — Typeface Capture",
+  "version": "1.5.2",
+  "description": "Detect font families on any webpage and save exactly the font(s) you pick into Satori — even when Satori is closed.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:41900/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["overlay.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-satori-overlay": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Open floating Satori font capture overlay on the current page"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Inspect & save fonts to satori.",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  }
+}

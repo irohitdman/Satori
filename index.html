@@ -85,7 +85,7 @@
       color: var(--muted);
     }
 
-    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:not(.btn):hover { color: var(--ink); }
 
     .btn {
       display: inline-flex;
@@ -101,12 +101,13 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease, background-color 140ms ease, border-color 140ms ease;
     }
 
     .btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 3px 0 var(--red);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(6, 6, 6, 0.14);
     }
 
     .btn:active {
@@ -123,7 +124,8 @@
 
     .btn-ghost:hover {
       border-color: var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(6, 6, 6, 0.08);
     }
 
     .btn-lg {
@@ -1034,7 +1036,7 @@
       color: #FFFFFF;
     }
 
-    .closing .btn:hover { box-shadow: 0 3px 0 #FFFFFF; }
+    .closing .btn:hover { box-shadow: 0 4px 14px rgba(230, 51, 41, 0.35); color: #FFFFFF; }
 
     .closing .btn-ghost {
       background: transparent;
@@ -1044,7 +1046,8 @@
 
     .closing .btn-ghost:hover {
       border-color: #FFFFFF;
-      box-shadow: 0 3px 0 var(--red);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.1);
     }
 
     .cmp-cell {

@@ -257,6 +257,15 @@
     `;
 
     const backdrop = document.createElement('div');
+    function escHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     backdrop.className = 'backdrop';
     backdrop.innerHTML = `
       <div class="card" role="dialog" aria-label="satori. font capture">
@@ -277,8 +286,8 @@
         </div>
         <div class="body">
           <div class="site-row">
-            <div class="domain">${scan.domain}</div>
-            <div class="badge">${source}</div>
+            <div class="domain">${escHtml(scan.domain)}</div>
+            <div class="badge">${escHtml(source)}</div>
           </div>
           <div>
             <div class="list-label">${scan.families.length} FONT ${scan.families.length === 1 ? 'FAMILY' : 'FAMILIES'} FOUND · PICK EXACTLY WHAT TO SAVE</div>
@@ -286,7 +295,7 @@
           </div>
           <div class="sample">
             <div class="list-label">PAGE SAMPLE</div>
-            <div class="sample-text">${scan.headline}</div>
+            <div class="sample-text">${escHtml(scan.headline)}</div>
           </div>
           <div id="feedback" class="feedback hidden"></div>
           <button id="save-btn" class="save-btn" disabled>Save</button>
@@ -337,14 +346,14 @@
         .map((f) => {
           const sel = selectedKeys.has(f.key);
           return `
-            <button class="fam-row ${sel ? 'selected' : ''}" data-key="${f.key.replace(/"/g, '&quot;')}">
+            <button class="fam-row ${sel ? 'selected' : ''}" data-key="${escHtml(f.key)}">
               <span class="chk">${sel ? '✓' : ''}</span>
               <div class="fam-info">
                 <div class="fam-top">
-                  <span class="fam-name">${f.name}</span>
-                  <span class="fam-roles">${f.roles.join(' · ')}</span>
+                  <span class="fam-name">${escHtml(f.name)}</span>
+                  <span class="fam-roles">${escHtml(f.roles.join(' · '))}</span>
                 </div>
-                <div class="fam-spec">${f.maxSize}px · w${f.sampleWeight} · ${f.sampleTracking}</div>
+                <div class="fam-spec">${escHtml(f.maxSize)}px · w${escHtml(f.sampleWeight)} · ${escHtml(f.sampleTracking)}</div>
               </div>
             </button>
           `;

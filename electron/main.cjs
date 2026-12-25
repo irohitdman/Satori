@@ -18,11 +18,54 @@ function ensureDirs() {
   fs.mkdirSync(MAC_ACTIVATION_DIR, { recursive: true });
 }
 
+const MAX_BRIDGE_BODY_BYTES = 64 * 1024;
+const SAFE_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function resolveSafeChild(baseDir, slug) {
+  if (typeof slug !== 'string' || !SAFE_SLUG_RE.test(slug)) return null;
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedChild = path.resolve(resolvedBase, slug);
+  if (!resolvedChild.startsWith(resolvedBase + path.sep)) return null;
+  return resolvedChild;
+}
+
+function pathExistsOrSymlink(targetPath) {
+  try {
+    fs.lstatSync(targetPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedBridgeOrigin(origin) {
+  if (!origin) return true;
+  return (
+    origin.startsWith('chrome-extension://') ||
+    origin.startsWith('moz-extension://') ||
+    origin.startsWith('safari-web-extension://') ||
+    origin.startsWith('http://127.0.0.1:') ||
+    origin === 'http://127.0.0.1'
+  );
+}
+
 function startBridgeServer() {
   bridgeServer = http.createServer((req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const origin = req.headers.origin;
+    if (origin && isAllowedBridgeOrigin(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    } else if (!origin) {
+      res.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Satori-Token');
+
+    if (origin && !isAllowedBridgeOrigin(origin)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -30,26 +73,55 @@ function startBridgeServer() {
       return;
     }
 
-    if (req.method === 'GET' && req.url === '/api/health') {
+    let pathname = '/';
+    try {
+      pathname = new URL(req.url || '/', `http://127.0.0.1:${BRIDGE_PORT}`).pathname;
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Malformed URL' }));
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/health') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, app: 'Satori', port: BRIDGE_PORT, store: FONTS_STORE_DIR }));
       return;
     }
 
-    if (req.method === 'POST' && req.url === '/api/capture') {
-      let body = '';
+    if (req.method === 'POST' && pathname === '/api/capture') {
+      const chunks = [];
+      let totalBytes = 0;
+      let aborted = false;
+
       req.on('data', (chunk) => {
-        body += chunk.toString();
+        if (aborted) return;
+        totalBytes += chunk.length;
+        if (totalBytes > MAX_BRIDGE_BODY_BYTES) {
+          aborted = true;
+          res.writeHead(413, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Payload too large' }));
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
       });
+
       req.on('end', () => {
+        if (aborted) return;
         try {
+          const body = Buffer.concat(chunks).toString('utf8');
           const payload = JSON.parse(body || '{}');
+          if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'Payload must be a JSON object' }));
+            return;
+          }
           if (mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.webContents.send('satori:capture-received', payload);
           }
           res.writeHead(201, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, received: payload.domain || 'capture' }));
-        } catch (err) {
+          res.end(JSON.stringify({ ok: true, received: String(payload.domain || 'capture').slice(0, 120) }));
+        } catch {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'Invalid JSON payload' }));
         }
@@ -88,8 +160,11 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
   });
+
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   if (process.env.ELECTRON_DEV) {
     mainWindow.loadURL('http://127.0.0.1:5173');
@@ -198,16 +273,24 @@ ipcMain.handle('satori:bridge-status', () => bridgeStatus);
 
 ipcMain.handle('satori:toggle-mac-activation', async (_event, { familySlug, activate }) => {
   ensureDirs();
-  const sourceDir = path.join(FONTS_STORE_DIR, familySlug);
-  const linkPath = path.join(MAC_ACTIVATION_DIR, familySlug);
+  const sourceDir = resolveSafeChild(FONTS_STORE_DIR, familySlug);
+  const linkPath = resolveSafeChild(MAC_ACTIVATION_DIR, familySlug);
+  if (!sourceDir || !linkPath) {
+    return { ok: false, error: 'Invalid family identifier' };
+  }
   try {
     if (activate) {
-      if (fs.existsSync(sourceDir) && !fs.existsSync(linkPath)) {
-        fs.symlinkSync(sourceDir, linkPath, 'dir');
+      if (fs.existsSync(sourceDir)) {
+        if (pathExistsOrSymlink(linkPath) && !fs.existsSync(linkPath)) {
+          fs.unlinkSync(linkPath);
+        }
+        if (!pathExistsOrSymlink(linkPath)) {
+          fs.symlinkSync(sourceDir, linkPath, 'dir');
+        }
       }
       return { ok: true, active: true, linkPath };
     }
-    if (fs.existsSync(linkPath)) {
+    if (pathExistsOrSymlink(linkPath)) {
       fs.unlinkSync(linkPath);
     }
     return { ok: true, active: false, linkPath };
@@ -217,7 +300,8 @@ ipcMain.handle('satori:toggle-mac-activation', async (_event, { familySlug, acti
 });
 
 ipcMain.handle('satori:pick-folder', async () => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+  const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+  const result = await dialog.showOpenDialog(win, {
     properties: ['openDirectory'],
   });
   if (result.canceled || !result.filePaths.length) return null;
@@ -225,7 +309,8 @@ ipcMain.handle('satori:pick-folder', async () => {
 });
 
 ipcMain.handle('satori:pick-font-files', async () => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+  const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+  const result = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'Font Files', extensions: ['ttf', 'otf', 'woff2', 'woff', 'zip'] }],
   });
@@ -235,12 +320,15 @@ ipcMain.handle('satori:pick-font-files', async () => {
 
 ipcMain.handle('satori:download-free-family', async (_event, { familyName, familySlug }) => {
   ensureDirs();
-  const targetDir = path.join(FONTS_STORE_DIR, familySlug);
+  const targetDir = resolveSafeChild(FONTS_STORE_DIR, familySlug);
+  if (!targetDir) {
+    return { ok: false, error: 'Invalid family identifier' };
+  }
   fs.mkdirSync(targetDir, { recursive: true });
   const manifestPath = path.join(targetDir, 'satori-manifest.json');
   fs.writeFileSync(
     manifestPath,
-    JSON.stringify({ familyName, familySlug, downloadedAt: new Date().toISOString() }, null, 2),
+    JSON.stringify({ familyName: String(familyName || '').slice(0, 120), familySlug, downloadedAt: new Date().toISOString() }, null, 2),
   );
   return { ok: true, path: targetDir };
 });

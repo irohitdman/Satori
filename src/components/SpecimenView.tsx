@@ -152,6 +152,38 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
   const [waterfallText, setWaterfallText] = useState('The quick brown fox jumps over the lazy dog and runs away.');
   const scrollPaneRef = useRef<HTMLDivElement>(null);
 
+  const coverageCheck = useMemo(() => {
+    const checkGlyph = (ctx: CanvasRenderingContext2D | null, ch: string): boolean => {
+      if (!ctx) return true;
+      try {
+        const testFamily = font.cssFamily;
+        ctx.font = `48px ${testFamily}, "Apple Color Emoji", monospace`;
+        const w1 = ctx.measureText(ch).width;
+        ctx.font = `48px "Apple Color Emoji", monospace`;
+        const w2 = ctx.measureText(ch).width;
+        ctx.font = `48px ${testFamily}, serif`;
+        const w3 = ctx.measureText(ch).width;
+        ctx.font = `48px serif`;
+        const w4 = ctx.measureText(ch).width;
+        return Math.abs(w1 - w2) > 0.25 || Math.abs(w3 - w4) > 0.25;
+      } catch {
+        return true;
+      }
+    };
+    const ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext('2d') : null;
+    const currencies = ['₹', '€', '£', '¥', '$', '%'].map((ch) => ({ ch, ok: checkGlyph(ctx, ch) }));
+    const accents = [
+      { ch: 'é', tag: 'FR' },
+      { ch: 'ñ', tag: 'ES' },
+      { ch: 'ü', tag: 'DE' },
+      { ch: 'ç', tag: 'PT' },
+      { ch: 'ö', tag: 'SE' },
+      { ch: 'ß', tag: 'DE' },
+    ].map((item) => ({ ...item, ok: checkGlyph(ctx, item.ch) }));
+    const missingCount = [...currencies, ...accents].filter((x) => !x.ok).length;
+    return { currencies, accents, missingCount };
+  }, [font.cssFamily]);
+
   useEffect(() => {
     if (scrollPaneRef.current) {
       scrollPaneRef.current.scrollTop = 0;
@@ -917,36 +949,7 @@ export const SpecimenView: React.FC<SpecimenViewProps> = ({
             </div>
 
             {(() => {
-              const checkGlyph = (ch: string): boolean => {
-                if (typeof document === 'undefined') return true;
-                try {
-                  const canvas = document.createElement('canvas');
-                  const ctx = canvas.getContext('2d');
-                  if (!ctx) return true;
-                  const testFamily = font.cssFamily;
-                  ctx.font = `48px ${testFamily}, "Apple Color Emoji", monospace`;
-                  const w1 = ctx.measureText(ch).width;
-                  ctx.font = `48px "Apple Color Emoji", monospace`;
-                  const w2 = ctx.measureText(ch).width;
-                  ctx.font = `48px ${testFamily}, serif`;
-                  const w3 = ctx.measureText(ch).width;
-                  ctx.font = `48px serif`;
-                  const w4 = ctx.measureText(ch).width;
-                  return Math.abs(w1 - w2) > 0.25 || Math.abs(w3 - w4) > 0.25;
-                } catch {
-                  return true;
-                }
-              };
-              const currencies = ['₹', '€', '£', '¥', '$', '%'].map((ch) => ({ ch, ok: checkGlyph(ch) }));
-              const accents = [
-                { ch: 'é', tag: 'FR' },
-                { ch: 'ñ', tag: 'ES' },
-                { ch: 'ü', tag: 'DE' },
-                { ch: 'ç', tag: 'PT' },
-                { ch: 'ö', tag: 'SE' },
-                { ch: 'ß', tag: 'DE' },
-              ].map((item) => ({ ...item, ok: checkGlyph(item.ch) }));
-              const missingCount = [...currencies, ...accents].filter((x) => !x.ok).length;
+              const { currencies, accents, missingCount } = coverageCheck;
 
               return (
                 <div className="mt-6 flex flex-col gap-3 border-t pt-5" style={{ borderColor: 'var(--border)' }}>

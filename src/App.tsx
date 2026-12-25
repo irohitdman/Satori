@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   INITIAL_COLLECTIONS,
@@ -258,31 +258,37 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Keep latest capture handler in a ref so Electron IPC subscribes once with zero stale closures.
+  const captureHandlerRef = useRef<((payload: Record<string, unknown>) => void) | null>(null);
+  captureHandlerRef.current = (payload: Record<string, unknown>) => {
+    const domain = String(payload.domain ?? 'captured-site.example');
+    const primaryName = String(payload.primaryName ?? 'Fraunces');
+    const secondaryName = String(payload.secondaryName ?? 'DM Sans');
+    const rawSource = String(payload.source ?? 'CHROME').toUpperCase();
+    const validSources: SightingCard['source'][] = ['AURA', 'CHROME', 'BRAVE', 'ARC', 'EDGE', 'EXT'];
+    const source = validSources.includes(rawSource as SightingCard['source'])
+      ? (rawSource as SightingCard['source'])
+      : 'EXT';
+    handleSimulateCapture(domain, primaryName, secondaryName, {
+      url: String(payload.url ?? `https://${domain}`),
+      source,
+      primarySize: Number(payload.primarySize) || 48,
+      primaryWeight: Number(payload.primaryWeight) || 600,
+      primaryTracking: String(payload.primaryTracking ?? '-0.02em'),
+      headline: payload.headline ? String(payload.headline) : undefined,
+      snippet: payload.snippet ? String(payload.snippet) : undefined,
+      primaryStack: payload.primaryStack ? String(payload.primaryStack) : undefined,
+      secondaryStack: payload.secondaryStack ? String(payload.secondaryStack) : undefined,
+    });
+  };
+
   // Electron localhost bridge real capture subscription (Chrome, Brave, Arc, Edge, Aura extension)
   useEffect(() => {
     if (!window.satoriBridge?.onCaptureReceived) return;
     return window.satoriBridge.onCaptureReceived((payload) => {
-      const domain = String(payload.domain ?? 'captured-site.example');
-      const primaryName = String(payload.primaryName ?? 'Fraunces');
-      const secondaryName = String(payload.secondaryName ?? 'DM Sans');
-      const rawSource = String(payload.source ?? 'CHROME').toUpperCase();
-      const validSources: SightingCard['source'][] = ['AURA', 'CHROME', 'BRAVE', 'ARC', 'EDGE', 'EXT'];
-      const source = validSources.includes(rawSource as SightingCard['source'])
-        ? (rawSource as SightingCard['source'])
-        : 'EXT';
-      handleSimulateCapture(domain, primaryName, secondaryName, {
-        url: String(payload.url ?? `https://${domain}`),
-        source,
-        primarySize: Number(payload.primarySize) || 48,
-        primaryWeight: Number(payload.primaryWeight) || 600,
-        primaryTracking: String(payload.primaryTracking ?? '-0.02em'),
-        headline: payload.headline ? String(payload.headline) : undefined,
-        snippet: payload.snippet ? String(payload.snippet) : undefined,
-        primaryStack: payload.primaryStack ? String(payload.primaryStack) : undefined,
-        secondaryStack: payload.secondaryStack ? String(payload.secondaryStack) : undefined,
-      });
+      captureHandlerRef.current?.(payload);
     });
-  }, [fonts]);
+  }, []);
 
   const notify = (msg: string) => {
     const id = Date.now();

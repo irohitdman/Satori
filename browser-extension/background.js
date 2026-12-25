@@ -63,24 +63,45 @@ async function postCapture(payload) {
   }
 }
 
-async function flushQueue() {
-  const queue = await getQueue();
-  if (queue.length === 0) {
-    updateBadge(0);
-    return { synced: 0, remaining: 0 };
-  }
-  const online = await checkBridgeHealth();
-  if (!online) return { synced: 0, remaining: queue.length };
+const MAX_QUEUE_LENGTH = 100;
+let queueMutex = Promise.resolve();
 
-  const remaining = [];
-  let synced = 0;
-  for (const item of queue) {
-    const ok = await postCapture(item);
-    if (ok) synced += 1;
-    else remaining.push(item);
-  }
-  await setQueue(remaining);
-  return { synced, remaining: remaining.length };
+function withQueueLock(fn) {
+  const run = queueMutex.then(fn, fn);
+  queueMutex = run.catch(() => {});
+  return run;
+}
+
+function flushQueue() {
+  return withQueueLock(async () => {
+    const queue = await getQueue();
+    if (queue.length === 0) {
+      updateBadge(0);
+      return { synced: 0, remaining: 0 };
+    }
+    const online = await checkBridgeHealth();
+    if (!online) return { synced: 0, remaining: queue.length };
+
+    const remaining = [];
+    let synced = 0;
+    for (const item of queue) {
+      const ok = await postCapture(item);
+      if (ok) synced += 1;
+      else remaining.push(item);
+    }
+    await setQueue(remaining);
+    return { synced, remaining: remaining.length };
+  });
+}
+
+function enqueueCapture(item) {
+  return withQueueLock(async () => {
+    const queue = await getQueue();
+    queue.push({ ...(item || {}), queuedAt: new Date().toISOString() });
+    const capped = queue.length > MAX_QUEUE_LENGTH ? queue.slice(queue.length - MAX_QUEUE_LENGTH) : queue;
+    await setQueue(capped);
+    return capped.length;
+  });
 }
 
 async function toggleOverlayOnActiveTab(passedTab) {
@@ -147,10 +168,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         const flush = await flushQueue();
         sendResponse({ ok: true, queued: false, queueCount: flush.remaining });
       } else {
-        const queue = await getQueue();
-        queue.push({ ...(msg.payload || {}), queuedAt: new Date().toISOString() });
-        await setQueue(queue);
-        sendResponse({ ok: true, queued: true, queueCount: queue.length });
+        const queueCount = await enqueueCapture(msg.payload);
+        sendResponse({ ok: true, queued: true, queueCount });
       }
     });
     return true;

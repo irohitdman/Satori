@@ -683,26 +683,125 @@
       color: var(--red);
     }
 
-    /* Browser Capture Overlay Mock */
+    /* Realistic Blurred Webpage Browser Mock behind Extension Overlay */
     .capture-stage {
       border: 1px solid #2E3138;
-      background: #111317;
-      padding: 40px 28px;
+      background: #0B0D11;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 360px;
+    }
+
+    .mock-browser-bar {
+      height: 34px;
+      padding: 0 14px;
+      background: #14171D;
+      border-bottom: 1px solid #262A33;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: #8E95A2;
+      z-index: 2;
+    }
+
+    .mock-url {
+      padding: 2px 18px;
+      background: #0B0D11;
+      border: 1px solid #262A33;
+      color: #C7CBD4;
+    }
+
+    .mock-page-wrap {
+      flex: 1;
+      position: relative;
+      padding: 36px 26px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: linear-gradient(135deg, #161A22 0%, #0E1015 55%, #1A1416 100%);
+    }
+
+    .mock-bg-page {
+      position: absolute;
+      inset: 0;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0.34;
+      filter: blur(2.2px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mock-bg-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: #E5E7EB;
+    }
+
+    .mock-bg-hero {
+      font-family: var(--serif);
+      font-size: 56px;
+      line-height: 0.96;
+      color: #FFFFFF;
+      max-width: 360px;
+    }
+
+    .mock-bg-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: 300px;
+    }
+
+    .mock-bg-lines span {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.35);
+      display: block;
     }
 
     .capture-card {
+      position: relative;
+      z-index: 3;
       width: 100%;
-      max-width: 390px;
-      background: #FFFFFF;
+      max-width: 372px;
+      background: rgba(255, 255, 255, 0.98);
       color: #060606;
-      border: 1px solid #DCDFE5;
-      padding: 22px;
+      border: 1px solid #FFFFFF;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .cap-chk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid #060606;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .cap-row[data-checked="true"] .cap-chk {
+      background: #060606;
+      color: #FFFFFF;
+    }
+
+    .cap-row[data-checked="false"] .cap-chk {
+      border-color: #B4B8C2;
+      color: transparent;
     }
 
     .cap-head {
@@ -1147,6 +1246,7 @@
       <a href="#workflow">Workflow</a>
       <a href="#extension">Extension</a>
       <a href="#install">Install</a>
+      <button type="button" id="soundToggle" class="btn btn-ghost" style="height:36px;padding:0 12px;font-family:var(--mono);font-size:10px;" aria-pressed="true">AUDIO ON</button>
       <a class="btn" href="#download">Download .dmg</a>
     </nav>
   </header>
@@ -1299,25 +1399,53 @@
     <section class="split dark scroll-band" id="extension" data-sync="compare">
       <div class="split-inner">
         <div class="capture-stage">
-          <div class="capture-card">
-            <div class="cap-head">
-              <span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;">
-                <span style="width:18px;height:18px;background:#E63329;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:10px;">s.</span>
-                stripe-press.com
-              </span>
-              <span style="color:#767B85;">⌘⇧Y</span>
-            </div>
-            <div style="border-top:1px solid #E5E7EB;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-              <div class="cap-row" data-checked="true">
-                <span style="font-family:var(--serif);font-size:19px;font-weight:600;">Fraunces</span>
-                <span style="font-family:var(--mono);font-size:9.5px;">☑ HEADING</span>
-              </div>
-              <div class="cap-row" data-checked="false">
-                <span style="font-family:var(--body);font-size:16px;font-weight:500;">Inter</span>
-                <span style="font-family:var(--mono);font-size:9.5px;color:#767B85;">☐ BODY</span>
+          <div class="mock-browser-bar">
+            <div class="win-dots"><span></span><span></span><span></span></div>
+            <div class="mock-url">stripe-press.com</div>
+            <span>⌘⇧Y</span>
+          </div>
+          <div class="mock-page-wrap">
+            <div class="mock-bg-page" aria-hidden="true">
+              <div class="mock-bg-kicker">ESSAYS ON PROGRESS · 2026</div>
+              <div class="mock-bg-hero">Ideas worth printing slowly.</div>
+              <div class="mock-bg-lines">
+                <span style="width:100%;"></span>
+                <span style="width:84%;"></span>
+                <span style="width:62%;"></span>
               </div>
             </div>
-            <button type="button" class="cap-cta" id="capCta">Save 1 font to Sightings</button>
+            <div class="capture-card">
+              <div class="cap-head">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;">
+                  <span style="width:18px;height:18px;background:#E63329;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:10px;">s.</span>
+                  satori<span style="color:#E63329;">.</span>
+                </span>
+                <span style="color:#007E46;font-weight:600;">● READY</span>
+              </div>
+              <div style="border-top:1px solid #E5E7EB;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+                <div class="cap-row" data-checked="true">
+                  <span style="display:inline-flex;align-items:center;">
+                    <span class="cap-chk">✓</span>
+                    <span>
+                      <span style="display:block;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.1;">Fraunces</span>
+                      <span style="display:block;font-family:var(--mono);font-size:9px;color:#767B85;margin-top:2px;">56px · w600 · -0.02em</span>
+                    </span>
+                  </span>
+                  <span class="cap-role" style="font-family:var(--mono);font-size:9px;color:#060606;">HEADING</span>
+                </div>
+                <div class="cap-row" data-checked="false">
+                  <span style="display:inline-flex;align-items:center;">
+                    <span class="cap-chk">✓</span>
+                    <span>
+                      <span style="display:block;font-family:var(--body);font-size:16px;font-weight:500;line-height:1.1;">Inter</span>
+                      <span style="display:block;font-family:var(--mono);font-size:9px;color:#767B85;margin-top:2px;">16px · w400 · 0em</span>
+                    </span>
+                  </span>
+                  <span class="cap-role" style="font-family:var(--mono);font-size:9px;color:#767B85;">BODY</span>
+                </div>
+              </div>
+              <button type="button" class="cap-cta" id="capCta">Save 1 font to Sightings</button>
+            </div>
           </div>
         </div>
         <div class="split-copy">
@@ -1586,10 +1714,8 @@
       row.addEventListener('click', () => {
         const next = row.dataset.checked !== 'true';
         row.dataset.checked = String(next);
-        const label = row.querySelectorAll('span')[1];
-        const role = label.textContent.replace(/[☑☐]\s*/, '');
-        label.textContent = `${next ? '☑' : '☐'} ${role}`;
-        label.style.color = next ? '#060606' : '#767B85';
+        const roleEl = row.querySelector('.cap-role');
+        if (roleEl) roleEl.style.color = next ? '#060606' : '#767B85';
         const count = capRows.filter((r) => r.dataset.checked === 'true').length;
         capCta.textContent = count === 0 ? 'Select a font to save' : count === 1 ? 'Save 1 font to Sightings' : `Save ${count} fonts to Sightings`;
       });
@@ -1637,6 +1763,73 @@
         crossTag.style.opacity = '0';
       });
     }
+
+    // Satori Tactile Hover & Click Sound (using the exact app WAV files)
+    let soundOn = true;
+    let audioCtx = null;
+    let hoverBuf = null;
+    let clickBuf = null;
+    let lastHover = 0;
+    let lastHoveredBtn = null;
+
+    async function loadAudio() {
+      if (hoverBuf && clickBuf) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const [hRes, cRes] = await Promise.all([fetch('./audio/hover.wav'), fetch('./audio/click.wav')]);
+        const [hArr, cArr] = await Promise.all([hRes.arrayBuffer(), cRes.arrayBuffer()]);
+        [hoverBuf, clickBuf] = await Promise.all([audioCtx.decodeAudioData(hArr), audioCtx.decodeAudioData(cArr)]);
+      } catch {}
+    }
+
+    function playBuf(buf, vol) {
+      if (!soundOn || !audioCtx || !buf) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const src = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        src.buffer = buf;
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        src.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(0);
+      } catch {}
+    }
+
+    const INTERACTIVE = 'a, button, .cap-row, .bento-tile';
+    document.addEventListener('pointerover', (e) => {
+      if (!soundOn) return;
+      const el = e.target.closest?.(INTERACTIVE);
+      if (el && el !== lastHoveredBtn) {
+        lastHoveredBtn = el;
+        const now = performance.now();
+        if (now - lastHover > 45) {
+          lastHover = now;
+          if (!hoverBuf) loadAudio().then(() => playBuf(hoverBuf, 0.28));
+          else playBuf(hoverBuf, 0.28);
+        }
+      } else if (!el) {
+        lastHoveredBtn = null;
+      }
+    }, true);
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!soundOn) return;
+      const el = e.target.closest?.(INTERACTIVE);
+      if (!el) return;
+      if (!clickBuf) loadAudio().then(() => playBuf(clickBuf, 0.55));
+      else playBuf(clickBuf, 0.55);
+    }, true);
+
+    const soundToggle = document.getElementById('soundToggle');
+    soundToggle?.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundToggle.setAttribute('aria-pressed', String(soundOn));
+      soundToggle.textContent = soundOn ? 'AUDIO ON' : 'AUDIO OFF';
+    });
   </script>
 </body>
 </html>

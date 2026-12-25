@@ -392,13 +392,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       <span className="satori-row-muted w-[28%] truncate pr-4 text-[13px]" style={{ color: 'var(--muted)' }}>
                         {font.foundry.startsWith('WOFF2 (') ? 'Imported file' : font.foundry}
                       </span>
-                      <span className="satori-row-muted flex w-[20%] items-center gap-1.5 truncate text-[12.5px]" style={{ color: 'var(--muted)' }}>
-                        <span className="truncate">{font.category}</span>
+                      <span className="flex w-[20%] items-center gap-2 truncate text-[12.5px] leading-none" style={{ color: 'var(--muted)' }}>
+                        <span className="satori-row-muted truncate">{font.category}</span>
                         {(() => {
                           const lic = classifyLicense(font.license);
                           return (
                             <span
-                              className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[9.5px] font-semibold leading-none"
+                              className="inline-flex h-[18px] shrink-0 items-center justify-center border px-1.5 font-mono-tech text-[9.5px] font-semibold leading-none"
                               style={{
                                 backgroundColor: lic.bg,
                                 borderColor: lic.border,
@@ -704,7 +704,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                         const lic = classifyLicense(font.license);
                         return (
                           <span
-                            className="shrink-0 border px-1.5 py-0.5 font-mono-tech text-[9.5px] font-semibold leading-none"
+                            className="inline-flex h-[18px] shrink-0 items-center justify-center border px-1.5 font-mono-tech text-[9.5px] font-semibold leading-none"
                             style={{
                               backgroundColor: font.activeOnMac ? 'var(--green-soft)' : lic.bg,
                               borderColor: font.activeOnMac ? 'var(--green-border)' : lic.border,

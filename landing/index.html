@@ -991,6 +991,26 @@
       gap: 12px;
     }
 
+    .install-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .install-logos {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-logos img {
+      width: 28px;
+      height: 28px;
+      display: block;
+      object-fit: contain;
+    }
+
     .install-card h3 {
       font-family: var(--display);
       font-weight: 700;
@@ -1596,12 +1616,24 @@
     <section class="install-band scroll-band" id="install">
       <div class="install-inner">
         <div class="install-card">
-          <span class="eyebrow" style="color: var(--red);">01 · DESKTOP APP</span>
+          <div class="install-head">
+            <span class="eyebrow" style="color: var(--red);">01 · DESKTOP APP</span>
+            <div class="install-logos" aria-hidden="true">
+              <img src="assets/icons/satori-dock.png" alt="Satori" width="28" height="28" />
+            </div>
+          </div>
           <h3>Satori-1.0.0-arm64.dmg</h3>
           <p>Drag Satori into Applications. First launch: <strong>right-click → Open</strong> (unsigned indie build). Free forever on Apple Silicon Macs.</p>
         </div>
         <div class="install-card">
-          <span class="eyebrow" style="color: var(--blue);">02 · BROWSER EXTENSION</span>
+          <div class="install-head">
+            <span class="eyebrow" style="color: var(--blue);">02 · BROWSER EXTENSION</span>
+            <div class="install-logos" aria-hidden="true">
+              <img src="assets/icons/chrome.png" alt="Chrome" width="28" height="28" />
+              <img src="assets/icons/brave.svg" alt="Brave" width="24" height="24" style="width:24px;height:24px;" />
+              <img src="assets/icons/aura.png" alt="Aura" width="28" height="28" />
+            </div>
+          </div>
           <h3>Chrome, Brave &amp; Aura</h3>
           <p>Load unpacked via Developer mode, then press <span class="kbd">⌘⇧Y</span> on any website to save pairings straight into Sightings.</p>
         </div>
